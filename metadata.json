@@ -1,0 +1,8 @@
+{
+  "name": " BuildEra",
+  "description": "An advanced AI-powered architectural design suite for creating 2D floor plans, 3D visualizations, and precise cost estimations using the Gemini 3 Pro model.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ]
+}
