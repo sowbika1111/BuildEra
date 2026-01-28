@@ -15,28 +15,28 @@ const CATEGORIES = [
   { name: 'Appliances', items: ['Sofa', 'Bed', 'Dining', 'TV', 'Fridge', 'Washer', 'Stove', 'Chair', 'Table'] },
 ];
 
-const TYPE_CONFIG: Record<string, { icon: string, color: string, defaultSize: [number, number] }> = {
-  'Living': { icon: '🏠', color: '#6366f1', defaultSize: [200, 160] },
-  'Bedroom': { icon: '🛏️', color: '#ec4899', defaultSize: [140, 140] },
-  'Kitchen': { icon: '🍳', color: '#f59e0b', defaultSize: [120, 100] },
-  'Bathroom': { icon: '🚿', color: '#06b6d4', defaultSize: [70, 70] },
-  'Garage': { icon: '🚗', color: '#475569', defaultSize: [180, 220] },
-  'Garden': { icon: '🌿', color: '#22c55e', defaultSize: [200, 100] },
-  'Parking': { icon: '🅿️', color: '#94a3b8', defaultSize: [150, 250] },
-  'Pool': { icon: '🏊', color: '#3b82f6', defaultSize: [180, 100] },
-  'Door': { icon: '🚪', color: '#78350f', defaultSize: [10, 40] },
-  'Window': { icon: '🪟', color: '#bae6fd', defaultSize: [40, 5] },
-  'Stairs': { icon: '🪜', color: '#94a3b8', defaultSize: [40, 100] },
-  'Sofa': { icon: '🛋️', color: '#818cf8', defaultSize: [80, 40] },
-  'Bed': { icon: '🛌', color: '#f472b6', defaultSize: [100, 120] },
-  'Dining': { icon: '🍽️', color: '#fbbf24', defaultSize: [100, 80] },
-  'TV': { icon: '📺', color: '#1e293b', defaultSize: [50, 10] },
-  'Fridge': { icon: '🧊', color: '#f8fafc', defaultSize: [40, 40] },
-  'Washer': { icon: '🧺', color: '#e2e8f0', defaultSize: [40, 40] },
-  'Stove': { icon: '🔥', color: '#ef4444', defaultSize: [40, 40] },
-  'Chair': { icon: '🪑', color: '#92400e', defaultSize: [30, 30] },
-  'Table': { icon: '🔲', color: '#78350f', defaultSize: [80, 60] },
-  'AC': { icon: '❄️', color: '#f1f5f9', defaultSize: [50, 15] },
+const TYPE_CONFIG: Record<string, { icon: string, color: string, defaultSize: [number, number], height: number }> = {
+  'Living': { icon: '🏠', color: '#6366f1', defaultSize: [200, 160], height: 80 },
+  'Bedroom': { icon: '🛏️', color: '#ec4899', defaultSize: [140, 140], height: 80 },
+  'Kitchen': { icon: '🍳', color: '#f59e0b', defaultSize: [120, 100], height: 80 },
+  'Bathroom': { icon: '🚿', color: '#06b6d4', defaultSize: [70, 70], height: 80 },
+  'Garage': { icon: '🚗', color: '#475569', defaultSize: [180, 220], height: 80 },
+  'Garden': { icon: '🌿', color: '#22c55e', defaultSize: [200, 100], height: 5 },
+  'Parking': { icon: '🅿️', color: '#94a3b8', defaultSize: [150, 250], height: 2 },
+  'Pool': { icon: '🏊', color: '#3b82f6', defaultSize: [180, 100], height: -10 },
+  'Door': { icon: '🚪', color: '#78350f', defaultSize: [10, 40], height: 75 },
+  'Window': { icon: '🪟', color: '#bae6fd', defaultSize: [40, 5], height: 40 },
+  'Stairs': { icon: '🪜', color: '#94a3b8', defaultSize: [40, 100], height: 80 },
+  'Sofa': { icon: '🛋️', color: '#818cf8', defaultSize: [80, 40], height: 25 },
+  'Bed': { icon: '🛌', color: '#f472b6', defaultSize: [100, 120], height: 20 },
+  'Dining': { icon: '🍽️', color: '#fbbf24', defaultSize: [100, 80], height: 30 },
+  'TV': { icon: '📺', color: '#1e293b', defaultSize: [50, 10], height: 45 },
+  'Fridge': { icon: '🧊', color: '#f8fafc', defaultSize: [40, 40], height: 60 },
+  'Washer': { icon: '🧺', color: '#e2e8f0', defaultSize: [40, 40], height: 35 },
+  'Stove': { icon: '🔥', color: '#ef4444', defaultSize: [40, 40], height: 35 },
+  'Chair': { icon: '🪑', color: '#92400e', defaultSize: [30, 30], height: 20 },
+  'Table': { icon: '🔲', color: '#78350f', defaultSize: [80, 60], height: 28 },
+  'AC': { icon: '❄️', color: '#f1f5f9', defaultSize: [50, 15], height: 10 },
 };
 
 const PRESET_COLORS = [
@@ -47,9 +47,10 @@ export const FloorPlanEditor: React.FC<FloorPlanEditorProps> = ({ project, onUpd
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
   const [aiTips, setAiTips] = useState("");
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(0.8);
   const [activeCategory, setActiveCategory] = useState('Rooms');
   const [isResizing, setIsResizing] = useState(false);
+  const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
   const svgRef = useRef<SVGSVGElement>(null);
 
   const handleAddElement = (type: string) => {
@@ -58,8 +59,8 @@ export const FloorPlanEditor: React.FC<FloorPlanEditorProps> = ({ project, onUpd
       id: `el-${Date.now()}`,
       name: `${type}`,
       type: type as ElementType,
-      x: 200,
-      y: 200,
+      x: 300,
+      y: 300,
       width: config.defaultSize[0],
       height: config.defaultSize[1],
       rotation: 0,
@@ -70,12 +71,12 @@ export const FloorPlanEditor: React.FC<FloorPlanEditorProps> = ({ project, onUpd
   };
 
   const handleDrag = (e: React.MouseEvent, id: string) => {
-    if (e.buttons !== 1 || isResizing) return;
+    if (e.buttons !== 1 || isResizing || viewMode === '3d') return;
     const svg = svgRef.current;
     if (!svg) return;
     const rect = svg.getBoundingClientRect();
     
-    const snap = 5; // Finer snapping for small appliances
+    const snap = 5;
     const rawX = (e.clientX - rect.left) / zoom;
     const rawY = (e.clientY - rect.top) / zoom;
     
@@ -88,7 +89,7 @@ export const FloorPlanEditor: React.FC<FloorPlanEditorProps> = ({ project, onUpd
   };
 
   const handleResize = (e: React.MouseEvent, id: string) => {
-    if (e.buttons !== 1) return;
+    if (e.buttons !== 1 || viewMode === '3d') return;
     e.stopPropagation();
     const svg = svgRef.current;
     if (!svg) return;
@@ -110,10 +111,75 @@ export const FloorPlanEditor: React.FC<FloorPlanEditorProps> = ({ project, onUpd
 
   const selectedElement = project.elements.find(e => e.id === selectedId);
 
+  // 3D Rendering Utils
+  const get3DTransform = () => {
+    if (viewMode === '2d') return '';
+    return 'perspective(1500px) rotateX(55deg) rotateZ(-35deg) translate3d(0, -100px, 0)';
+  };
+
+  const render3DElement = (el: PlanElement) => {
+    const height = TYPE_CONFIG[el.type]?.height || 50;
+    const color = el.color;
+    // Darken/Lighten colors for depth
+    const sideColor = color + 'CC'; // translucent side
+    const frontColor = color + 'AA';
+
+    return (
+      <g key={el.id} 
+        onClick={(e) => { e.stopPropagation(); setSelectedId(el.id); }}
+        onMouseMove={(e) => selectedId === el.id && handleDrag(e, el.id)}
+        className="cursor-pointer transition-transform duration-500"
+      >
+        {/* Bottom Face (Base) */}
+        <rect x={el.x} y={el.y} width={el.width} height={el.height} fill="rgba(0,0,0,0.1)" transform={`rotate(${el.rotation}, ${el.x + el.width/2}, ${el.y + el.height/2})`} />
+        
+        {/* Front Vertical Face */}
+        <rect 
+          x={el.x} 
+          y={el.y + el.height} 
+          width={el.width} 
+          height={height} 
+          fill={frontColor}
+          transform={`rotate(${el.rotation}, ${el.x + el.width/2}, ${el.y + el.height/2}) skewX(-45) translate(0, -${height})`}
+          style={{ transformOrigin: `${el.x}px ${el.y + el.height}px` }}
+          className="transition-all"
+        />
+
+        {/* Top Face (Floating) */}
+        <rect
+          x={el.x}
+          y={el.y}
+          width={el.width}
+          height={el.height}
+          fill={color}
+          stroke="rgba(255,255,255,0.2)"
+          strokeWidth="1"
+          rx={el.type === 'Pool' || el.type === 'Garden' ? 12 : 2}
+          transform={`rotate(${el.rotation}, ${el.x + el.width/2}, ${el.y + el.height/2}) translate(0, -${height})`}
+          className="transition-all"
+        />
+
+        {/* Icon Overlay for 3D */}
+        <text 
+          x={el.x + el.width/2} 
+          y={el.y + el.height/2} 
+          textAnchor="middle" 
+          dominantBaseline="middle"
+          fill="white"
+          fontSize="14"
+          className="pointer-events-none font-bold drop-shadow-lg"
+          transform={`rotate(${el.rotation}, ${el.x + el.width/2}, ${el.y + el.height/2}) translate(0, -${height})`}
+        >
+          {TYPE_CONFIG[el.type]?.icon}
+        </text>
+      </g>
+    );
+  };
+
   const runVastuCheck = async () => {
     setIsAiLoading(true);
     try {
-      const resp = await getDesignSuggestions(`Analyze this grand architectural layout: ${JSON.stringify(project.elements)}. Ensure central AC placement is efficient and furniture arrangement (Dining Table/Chairs) promotes social flow.`);
+      const resp = await getDesignSuggestions(`Analyze this grand architectural layout: ${JSON.stringify(project.elements)}. The view is currently in ${viewMode} mode.`);
       setAiTips(resp);
     } catch (err) {
       setAiTips("Could not connect to AI architect.");
@@ -148,117 +214,148 @@ export const FloorPlanEditor: React.FC<FloorPlanEditorProps> = ({ project, onUpd
                   style={{ borderLeft: `3px solid ${TYPE_CONFIG[type].color}` }}
                 >
                   <span className="text-xl mb-1 group-hover:scale-110 transition-transform">{TYPE_CONFIG[type].icon}</span>
-                  <span className="text-[10px] text-slate-400 group-hover:text-indigo-300 font-bold">{type}</span>
+                  <span className="text-[10px] text-slate-400 group-hover:text-indigo-300 font-bold uppercase tracking-tight">{type}</span>
                 </button>
               ))}
            </div>
         </div>
 
         <div className="p-4 mt-auto">
-           <div className="bg-slate-900 rounded-xl p-4 border border-slate-800">
+           <div className="bg-slate-900 rounded-2xl p-4 border border-slate-800">
               <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3">Vastu Compass</h4>
-              <div className="relative w-full aspect-square bg-slate-950 rounded-full border-2 border-slate-800 flex items-center justify-center">
+              <div className="relative w-full aspect-square bg-slate-950 rounded-full border-2 border-slate-800 flex items-center justify-center shadow-inner">
                  <div className="absolute top-1 text-[8px] font-black text-indigo-500">NORTH</div>
                  <div className="absolute bottom-1 text-[8px] font-black text-slate-600">SOUTH</div>
                  <div className="absolute right-1 text-[8px] font-black text-slate-600">EAST</div>
                  <div className="absolute left-1 text-[8px] font-black text-slate-600">WEST</div>
-                 <div className="w-1 h-2/3 bg-gradient-to-t from-transparent via-indigo-600 to-indigo-400 rounded-full animate-pulse"></div>
+                 <div className={`w-1 h-2/3 bg-gradient-to-t from-transparent via-indigo-600 to-indigo-400 rounded-full ${viewMode === '3d' ? 'animate-spin-slow' : 'animate-pulse'}`}></div>
               </div>
            </div>
         </div>
       </div>
 
-      {/* Main Canvas */}
-      <div className="flex-1 relative flex flex-col bg-slate-900 overflow-hidden">
-        <div className="absolute top-6 left-6 z-20 flex space-x-2 bg-slate-950/80 backdrop-blur-md p-2 rounded-xl border border-slate-800 shadow-xl">
-           <button onClick={() => setZoom(z => Math.min(z + 0.1, 2))} className="w-8 h-8 flex items-center justify-center bg-slate-800 rounded-lg hover:bg-indigo-600 transition-colors">＋</button>
-           <button onClick={() => setZoom(z => Math.max(z - 0.1, 0.5))} className="w-8 h-8 flex items-center justify-center bg-slate-800 rounded-lg hover:bg-indigo-600 transition-colors">－</button>
-           <div className="w-[1px] bg-slate-800 mx-1"></div>
-           <button onClick={runVastuCheck} className="px-4 text-[10px] font-bold text-indigo-400 hover:text-white transition-colors uppercase">
-              {isAiLoading ? 'Analyzing...' : 'AI GRAND PLAN ANALYSIS'}
-           </button>
+      {/* Main Canvas Container */}
+      <div className="flex-1 relative flex flex-col bg-[#0f172a] overflow-hidden">
+        
+        {/* Floating View Controls */}
+        <div className="absolute top-6 left-6 z-20 flex flex-col space-y-4">
+          <div className="flex space-x-2 bg-slate-950/80 backdrop-blur-xl p-2 rounded-2xl border border-slate-800 shadow-2xl">
+             <button 
+                onClick={() => setViewMode('2d')} 
+                className={`px-4 py-2 text-[10px] font-black rounded-xl transition-all ${viewMode === '2d' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}
+             >
+                2D PLAN
+             </button>
+             <button 
+                onClick={() => setViewMode('3d')} 
+                className={`px-4 py-2 text-[10px] font-black rounded-xl transition-all ${viewMode === '3d' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-500 hover:text-white'}`}
+             >
+                3D VIEW
+             </button>
+          </div>
+
+          <div className="flex space-x-2 bg-slate-950/80 backdrop-blur-xl p-2 rounded-2xl border border-slate-800 shadow-2xl w-fit">
+             <button onClick={() => setZoom(z => Math.min(z + 0.1, 2))} className="w-8 h-8 flex items-center justify-center bg-slate-800 rounded-lg hover:bg-indigo-600 transition-colors">＋</button>
+             <button onClick={() => setZoom(z => Math.max(z - 0.1, 0.5))} className="w-8 h-8 flex items-center justify-center bg-slate-800 rounded-lg hover:bg-indigo-600 transition-colors">－</button>
+             <div className="w-[1px] bg-slate-800 mx-1"></div>
+             <button onClick={runVastuCheck} className="px-4 text-[10px] font-black text-indigo-400 hover:text-white transition-colors uppercase tracking-widest">
+                {isAiLoading ? 'Analyzing...' : 'AI ANALYSIS'}
+             </button>
+          </div>
         </div>
 
-        <div className="flex-1 cursor-crosshair overflow-hidden">
-          <svg 
-            ref={svgRef}
-            className="w-full h-full origin-top-left"
-            style={{ transform: `scale(${zoom})` }}
-            onClick={() => setSelectedId(null)}
+        <div className="flex-1 cursor-crosshair overflow-hidden flex items-center justify-center">
+          <div 
+            className="w-full h-full transition-all duration-1000 ease-in-out transform-gpu"
+            style={{ 
+              transform: get3DTransform(),
+              width: '2000px',
+              height: '2000px'
+            }}
           >
-            <defs>
-              <pattern id="majorGrid" width="100" height="100" patternUnits="userSpaceOnUse">
-                <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#1e293b" strokeWidth="2"/>
-              </pattern>
-              <pattern id="minorGrid" width="20" height="20" patternUnits="userSpaceOnUse">
-                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#0f172a" strokeWidth="1"/>
-              </pattern>
-            </defs>
-            <rect width="10000" height="10000" fill="url(#minorGrid)" />
-            <rect width="10000" height="10000" fill="url(#majorGrid)" />
+            <svg 
+              ref={svgRef}
+              viewBox="0 0 2000 2000"
+              className="w-full h-full"
+              style={{ transform: viewMode === '2d' ? `scale(${zoom})` : '' }}
+              onClick={() => setSelectedId(null)}
+            >
+              <defs>
+                <pattern id="majorGrid" width="100" height="100" patternUnits="userSpaceOnUse">
+                  <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#1e293b" strokeWidth="2"/>
+                </pattern>
+                <pattern id="minorGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#0f172a" strokeWidth="1"/>
+                </pattern>
+              </defs>
+              <rect width="2000" height="2000" fill="url(#minorGrid)" />
+              <rect width="2000" height="2000" fill="url(#majorGrid)" />
 
-            {project.elements.map(el => (
-              <g 
-                key={el.id} 
-                onClick={(e) => { e.stopPropagation(); setSelectedId(el.id); }}
-                onMouseMove={(e) => selectedId === el.id && handleDrag(e, el.id)}
-                className="cursor-move group"
-              >
-                <rect
-                  x={el.x}
-                  y={el.y}
-                  width={el.width}
-                  height={el.height}
-                  fill={el.color}
-                  fillOpacity={selectedId === el.id ? 0.6 : 0.4}
-                  stroke={selectedId === el.id ? 'white' : 'rgba(255,255,255,0.1)'}
-                  strokeWidth={selectedId === el.id ? 2 : 1}
-                  rx={el.type === 'Pool' || el.type === 'Garden' ? 12 : 4}
-                  transform={`rotate(${el.rotation}, ${el.x + el.width/2}, ${el.y + el.height/2})`}
-                  className="transition-colors duration-200"
-                />
-                
-                <text 
-                  x={el.x + el.width/2} 
-                  y={el.y + el.height/2} 
-                  textAnchor="middle" 
-                  className="select-none text-[8px] font-black fill-white pointer-events-none drop-shadow-md"
-                  dominantBaseline="middle"
-                >
-                  {TYPE_CONFIG[el.type]?.icon}
-                </text>
-                
-                {el.width > 60 && (
-                   <text 
-                    x={el.x + el.width/2} 
-                    y={el.y + el.height/2 + 12} 
-                    textAnchor="middle" 
-                    className="select-none text-[6px] font-bold fill-white opacity-80 pointer-events-none"
-                    dominantBaseline="middle"
+              {project.elements.map(el => {
+                if (viewMode === '3d') return render3DElement(el);
+
+                return (
+                  <g 
+                    key={el.id} 
+                    onClick={(e) => { e.stopPropagation(); setSelectedId(el.id); }}
+                    onMouseMove={(e) => selectedId === el.id && handleDrag(e, el.id)}
+                    className="cursor-move group"
                   >
-                    {el.name}
-                  </text>
-                )}
+                    <rect
+                      x={el.x}
+                      y={el.y}
+                      width={el.width}
+                      height={el.height}
+                      fill={el.color}
+                      fillOpacity={selectedId === el.id ? 0.6 : 0.4}
+                      stroke={selectedId === el.id ? 'white' : 'rgba(255,255,255,0.1)'}
+                      strokeWidth={selectedId === el.id ? 2 : 1}
+                      rx={el.type === 'Pool' || el.type === 'Garden' ? 12 : 4}
+                      transform={`rotate(${el.rotation}, ${el.x + el.width/2}, ${el.y + el.height/2})`}
+                      className="transition-all duration-300"
+                    />
+                    
+                    <text 
+                      x={el.x + el.width/2} 
+                      y={el.y + el.height/2} 
+                      textAnchor="middle" 
+                      className="select-none text-[8px] font-black fill-white pointer-events-none"
+                      dominantBaseline="middle"
+                    >
+                      {TYPE_CONFIG[el.type]?.icon}
+                    </text>
+                    
+                    {el.width > 60 && (
+                      <text 
+                        x={el.x + el.width/2} 
+                        y={el.y + el.height/2 + 12} 
+                        textAnchor="middle" 
+                        className="select-none text-[6px] font-bold fill-white opacity-80 pointer-events-none"
+                        dominantBaseline="middle"
+                      >
+                        {el.name}
+                      </text>
+                    )}
 
-                {/* Resizing Handle */}
-                {selectedId === el.id && (
-                  <circle
-                    cx={el.x + el.width}
-                    cy={el.y + el.height}
-                    r="5"
-                    fill="white"
-                    stroke="#6366f1"
-                    strokeWidth="2"
-                    className="cursor-nwse-resize"
-                    onMouseDown={(e) => { e.stopPropagation(); setIsResizing(true); }}
-                    onMouseMove={(e) => isResizing && handleResize(e, el.id)}
-                    onMouseUp={() => setIsResizing(false)}
-                    onMouseLeave={() => setIsResizing(false)}
-                  />
-                )}
-              </g>
-            ))}
-          </svg>
+                    {selectedId === el.id && (
+                      <circle
+                        cx={el.x + el.width}
+                        cy={el.y + el.height}
+                        r="5"
+                        fill="white"
+                        stroke="#6366f1"
+                        strokeWidth="2"
+                        className="cursor-nwse-resize"
+                        onMouseDown={(e) => { e.stopPropagation(); setIsResizing(true); }}
+                        onMouseMove={(e) => isResizing && handleResize(e, el.id)}
+                        onMouseUp={() => setIsResizing(false)}
+                      />
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
         </div>
 
         {/* Floating Intelligence Panel */}
@@ -269,11 +366,11 @@ export const FloorPlanEditor: React.FC<FloorPlanEditorProps> = ({ project, onUpd
                     <h4 className="text-xs font-black text-slate-100 uppercase tracking-widest">Architectural Insights</h4>
                 </div>
                 <div className="text-xs text-slate-400 leading-relaxed h-16 overflow-y-auto scrollbar-hide">
-                    {aiTips || "Design your grand setup. Add AC units for climate control and furniture like Chairs and Tables to create a realistic home. Adjust the size and color of any element for a personalized look."}
+                    {aiTips || `Currently in ${viewMode.toUpperCase()} Mode. Switch to 3D View to see volumetric wall extrusions and lighting. Drag elements in 2D to relocate them.`}
                 </div>
             </div>
 
-            {selectedElement && (
+            {selectedElement && viewMode === '2d' && (
                 <div className="w-80 bg-slate-950/90 backdrop-blur-2xl border border-slate-800 rounded-3xl p-6 pointer-events-auto shadow-2xl animate-in slide-in-from-right-4">
                     <div className="flex items-center justify-between mb-4">
                        <h4 className="text-[10px] font-black text-slate-500 uppercase">Grand Properties</h4>
@@ -302,16 +399,10 @@ export const FloorPlanEditor: React.FC<FloorPlanEditorProps> = ({ project, onUpd
                                  <button
                                    key={color}
                                    onClick={() => onUpdateElements(project.elements.map(el => el.id === selectedId ? {...el, color} : el))}
-                                   className={`w-6 h-6 rounded-full border-2 ${selectedElement.color === color ? 'border-white' : 'border-transparent'}`}
+                                   className={`w-6 h-6 rounded-full border-2 transition-all ${selectedElement.color === color ? 'border-white scale-110' : 'border-transparent'}`}
                                    style={{ backgroundColor: color }}
                                  />
                                ))}
-                               <input 
-                                  type="color" 
-                                  value={selectedElement.color}
-                                  onChange={(e) => onUpdateElements(project.elements.map(el => el.id === selectedId ? {...el, color: e.target.value} : el))}
-                                  className="w-6 h-6 bg-transparent border-none cursor-pointer"
-                               />
                             </div>
                         </div>
 
@@ -337,6 +428,22 @@ export const FloorPlanEditor: React.FC<FloorPlanEditorProps> = ({ project, onUpd
             )}
         </div>
       </div>
+      <style>{`
+        .animate-spin-slow {
+          animation: spin 8s linear infinite;
+        }
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .transform-gpu {
+          transform-style: preserve-3d;
+          backface-visibility: hidden;
+        }
+      `}</style>
     </div>
   );
 };
